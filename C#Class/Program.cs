@@ -1,34 +1,32 @@
 ﻿using C_Class;
 
-// var student = new Student
+int x = 10, y = 20;
+
+// Delegate instance using lambda expression
+Operation math = (a, b) => a / b;
+
+//Console.WriteLine(math(x, y));
+
+
+// Delegate instance using anonymous method
+// Operation sum = delegate (int a, int b)
 // {
-//     FirstName = "Adebayo",
-//     LastName = "Sodiq",
-//     MiddleName = "Ola",
-//     PhoneNumber = "+23470685644"
+//     return a + b;
 // };
 
-StudentManager studentManager = new StudentManager();
+// Console.WriteLine(sum(x, y));
+
+// Func<int, int, string> concat = (a, b) => a + $"{b}";
+
+// Console.WriteLine(concat(x, y));
 
 
-var student1 = new Student
-{
-    FirstName = "Ayo",
-    LastName = "Dele",
-    MiddleName = "Jide",
-    PhoneNumber = "08055765543"
-};
+Banking bank = new Banking();
 
-studentManager.AddStudent(student1);
+bank.OnDeposit += message => Console.WriteLine($"Deposit Event: {message}");
+bank.OnWithdrawal += message => Console.WriteLine($"Withdrawal Event: {message}");
+bank.OnBalanceCheck += message => Console.WriteLine($"Balance Check Event: {message}");
 
-var student2 = new Student
-{
-    FirstName = "Ayodele",
-    LastName = "Mayowa",
-    MiddleName = "Alade",
-    PhoneNumber = "08023765543"
-};
-
-studentManager.AddStudent(student2);
-
-studentManager.GetAllStudents();
+bank.Deposit(99.9m, "123456789");
+//bank.Withdraw(50000, "123456789");
+//bank.CheckBalance("123456789");
