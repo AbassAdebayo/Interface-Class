@@ -1,32 +1,50 @@
-﻿using C_Class;
+﻿
 
-int x = 10, y = 20;
+using C_Class;
 
-// Delegate instance using lambda expression
-Operation math = (a, b) => a / b;
-
-//Console.WriteLine(math(x, y));
+BankAccountManager _bankManager = new BankAccountManager();
 
 
-// Delegate instance using anonymous method
-// Operation sum = delegate (int a, int b)
-// {
-//     return a + b;
-// };
-
-// Console.WriteLine(sum(x, y));
-
-// Func<int, int, string> concat = (a, b) => a + $"{b}";
-
-// Console.WriteLine(concat(x, y));
+bool run = true;
+while(run)
+{
+    Menu();
+}
 
 
-Banking bank = new Banking();
+void Menu()
+{
+    Console.WriteLine("Welcome to the Banking App");
+    Console.WriteLine("1. Create Account\n2. Deposit\n3. Withdraw\n4. Check Balance\n5. Exit");
 
-bank.OnDeposit += message => Console.WriteLine($"Deposit Event: {message}");
-bank.OnWithdrawal += message => Console.WriteLine($"Withdrawal Event: {message}");
-bank.OnBalanceCheck += message => Console.WriteLine($"Balance Check Event: {message}");
+    int choice;
+    while(!int.TryParse(Console.ReadLine(), out choice) || choice < 1 || choice > 5)
+    {
+        Console.WriteLine("Enter valid choice (1-5):");
+    }
 
-bank.Deposit(99.9m, "123456789");
-//bank.Withdraw(50000, "123456789");
-//bank.CheckBalance("123456789");
+    switch(choice)
+    {
+        case 1:
+            _bankManager.AddAccount();
+            Menu();
+            break;
+        case 2:
+            Console.WriteLine("Depositing...");
+            break;
+        case 3:
+            Console.WriteLine("Withdrawing...");
+            break;
+        case 4:
+            Console.WriteLine("Checking balance...");
+            break;
+        case 5:
+            Console.WriteLine("Exiting...");
+            run = false;
+            break;
+        default:
+            Console.WriteLine("Invalid choice. Please try again.");
+            break;
+    }
+}
+
