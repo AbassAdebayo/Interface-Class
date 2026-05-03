@@ -23,51 +23,5 @@ namespace C_Class
 
 
 
-        public void Deposit(decimal amount, string accountNumber)
-        {
-            AccountNumber = accountNumber;
-            if (amount <= 0)
-            {
-                OnDeposit?.Invoke("Deposit amount must be positive.");
-                return;
-            }
-            if (amount < 100)
-            {
-                OnDeposit?.Invoke("Deposit amount below minimum (100).");
-                return;
-            }
-
-            Balance += amount;
-            OnDeposit?.Invoke($"Deposited {amount:C}. to AccountNumbr {AccountNumber}");
-        }
-
-        public void Withdraw(decimal amount, string accountNumber)
-        {
-            AccountNumber = accountNumber;
-            if (amount <= 0)
-            {
-                OnWithdrawal?.Invoke("Withdrawal amount must be positive.");
-                return;
-            }
-
-            if (amount < 100)
-            {
-                OnWithdrawal?.Invoke("Withdrawal amount below minimum (100).");
-                return;
-            }
-            if (amount > Balance)
-            {
-                OnWithdrawal?.Invoke("Insufficient funds for withdrawal.");
-                return;
-            }
-            Balance -= amount;
-            OnWithdrawal?.Invoke($"Withdrew {amount:C}. from AccountNumbr {AccountNumber}");
-        }
-
-        public void CheckBalance(string accountNumber)
-        {
-            AccountNumber = accountNumber;
-            OnBalanceCheck?.Invoke($"Current balance for AccountNumbr {AccountNumber} is {Balance:C}.");
-        }
     }
 }

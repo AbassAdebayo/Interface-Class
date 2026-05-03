@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data.Common;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using MySql.Data.MySqlClient;
 
@@ -51,12 +53,128 @@ namespace C_Class
 
         public void Deposit(decimal amount, string accountNumber)
         {
-            throw new NotImplementedException();
+            if (amount <= 0)
+            {
+                Console.WriteLine("Deposit amount must be positive.");
+                return;
+            }
+            if (amount < 100)
+            {
+                Console.WriteLine("Deposit amount below minimum (100).");
+                return;
+            }
+
+            using (MySqlConnection connection = new MySqlConnection(connectionStrings))
+            {
+                connection.Open();
+
+                using (MySqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        string query = $"UPDATE BankAccounts SET AccountBalance = AccountBalance + @Amount WHERE AccountNumber = @AccountNumber";
+
+                        using (MySqlCommand command = new MySqlCommand(query, connection))
+                        {
+                            command.Parameters.AddWithValue("@AccountNumber", accountNumber);
+                            command.Parameters.AddWithValue("@Amount", amount);
+                            var rowsAffected = command.ExecuteNonQuery();
+
+                            if (rowsAffected == 0)
+                            {
+                                transaction.Rollback();
+                                Console.WriteLine("Account not found. Deposit failed.");
+                                return;
+                            }
+                            transaction.Commit();
+                            Console.WriteLine("Deposit successful.");
+
+                        }
+                    }
+                    catch (DbException ex)
+                    {
+                        transaction.Rollback();
+                        Console.WriteLine("Error occurred while processing deposit.", ex.Message);
+                    }
+
+                }
+                connection.Close();
+            }
         }
 
         public void Withdraw(decimal amount, string accountNumber)
         {
-            throw new NotImplementedException();
+            if (amount <= 0)
+            {
+                Console.WriteLine("Withdrawal amount must be positive.");
+                return;
+            }
+            if (amount < 100)
+            {
+                Console.WriteLine("Withdrawal amount below minimum (100).");
+                return;
+            }
+
+            using (MySqlConnection connection = new MySqlConnection(connectionStrings))
+            {
+                connection.Open();
+
+                using (MySqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        string query = $"SELECT AccountBalance FROM BankAccounts WHERE AccountNumber = @AccountNumber";
+                        decimal currentBalance;
+
+                        using (MySqlCommand command = new MySqlCommand(query, connection))
+                        {
+                            command.Parameters.AddWithValue("@AccountNumber", accountNumber);
+                            var result = command.ExecuteScalar();
+
+                            if (result is null)
+                            {
+                                Console.WriteLine("Account not found.");
+                                return;
+                            }
+
+                            currentBalance = Convert.ToDecimal(result);
+
+                        }
+
+                        if (amount > currentBalance)
+                        {
+                            Console.WriteLine("Insufficient funds for withdrawal.");
+                            return;
+                        }
+
+                        string updateQuery = $"UPDATE BankAccounts SET AccountBalance = AccountBalance - @Amount WHERE AccountNumber = @AccountNumber";
+                        using (MySqlCommand updateCommand = new MySqlCommand(updateQuery, connection))
+                        {
+                            updateCommand.Parameters.AddWithValue("@Amount", amount);
+                            updateCommand.Parameters.AddWithValue("@AccountNumber", accountNumber);
+                            var rowsAffected = updateCommand.ExecuteNonQuery();
+
+                            if (rowsAffected > 0)
+                            {
+                                transaction.Commit();
+                                Console.WriteLine("Withdrawal successful.");
+                            }
+                            else
+                            {
+                                transaction.Rollback();
+                                Console.WriteLine("Withdrawal failed. Please try again.");
+                            }
+                        }
+
+                    }
+                    catch (DbException ex)
+                    {
+                        transaction.Rollback();
+                        Console.WriteLine("Error occurred while processing withdrawal.", ex.Message);
+                    }
+
+                }
+            }
         }
 
         private string GenerateAccountNumber()
